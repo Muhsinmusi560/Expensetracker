@@ -194,7 +194,7 @@ main>section{margin-top:12px}
 .side{margin:0}
 body[data-tab=add] .sum,body[data-tab=add] .fun,body[data-tab=add] main>section{display:none}
 body:not([data-tab=add]) .side{display:none}
-body[data-tab=tx] .sum,body[data-tab=tx] .fun,body[data-tab=bd] .sum,body[data-tab=bd] .fun{display:none}
+body[data-tab=tx] .sum,body[data-tab=tx] .fun,body[data-tab=pp] .sum,body[data-tab=pp] .fun,body[data-tab=bd] .sum,body[data-tab=bd] .fun{display:none}
 #tabs{position:fixed;z-index:8;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;gap:2px;box-shadow:0 8px 30px rgba(42,27,74,.25)}
 #tabs button{padding:6px 2px;min-height:54px;font-size:12px;line-height:1.3;white-space:pre-line}
 #tabs [data-p=add]{display:block;background:#ffe4ee;color:#a3164c}
@@ -208,6 +208,36 @@ body[data-tab=tx] .sum,body[data-tab=tx] .fun,body[data-tab=bd] .sum,body[data-t
 #pets button{font-size:28px;min-height:48px;padding:0;border:2px solid transparent;border-radius:14px;background:var(--sf2)}
 #pets button[aria-pressed=true]{border-color:var(--ac);background:var(--acs)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* v3: People, insights, repeat chips, iPhone polish */
+html{scroll-padding-bottom:130px}body{min-height:100dvh}
+.num,.amt{font-variant-numeric:tabular-nums}
+.rep{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.rep::-webkit-scrollbar{display:none}
+.rep button{flex:none;scroll-snap-align:start;min-height:44px;padding:0 14px;border:1.5px solid var(--ln2);background:#fff;border-radius:99px;font-weight:700;white-space:nowrap}
+.rep button:active{background:var(--acs)}
+.ins{display:grid;gap:14px}.ir{display:flex;gap:12px;align-items:flex-start}
+.ir .e{font-size:24px;width:44px;height:44px;border-radius:14px;background:var(--sf2);display:grid;place-items:center;flex:none}
+.ir b{display:block;font-weight:800}.ir span.t{display:block;color:var(--tx2);font-size:15px;font-weight:600;line-height:1.4}
+.ir span.t+span.t{margin-top:8px}.ir .up{color:var(--ex)}.ir .dn{color:var(--in)}
+.wk{display:flex;align-items:flex-end;gap:6px;height:70px;margin-top:10px}
+.wk div{flex:1;text-align:center;font-size:12px;font-weight:800;color:var(--mut)}
+.wk i{display:block;border-radius:7px 7px 3px 3px;background:#d8cdf5;margin-bottom:4px}.wk .top{color:var(--ink)}.wk .top i{background:var(--ac)}
+.pt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.pt div{background:var(--sf2);border-radius:16px;padding:12px 14px}.pt span{display:block;font-size:13.5px;font-weight:700;color:var(--mut)}.pt b{font-size:22px;font-weight:800}
+.pp{display:grid;grid-template-columns:44px 1fr auto;gap:2px 12px;align-items:center;padding:14px 0;border-top:1.5px solid var(--sf2)}
+.pp .av{grid-row:span 2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;background:var(--ac)}
+.pp b{font-weight:800}.pp .s{font-size:14.5px;font-weight:700}
+.pp .st{grid-row:span 2;grid-column:3;min-height:44px;padding:0 18px;border-radius:99px;border:0;background:var(--ac);color:#fff;font-weight:800}
+.pp details{grid-column:1/-1}.pp summary{min-height:44px;display:flex;align-items:center;color:var(--ac);font-weight:700;cursor:pointer}
+.pp .s.g{color:var(--in)}.pp .s.r{color:var(--ex)}.pp .s.z{color:var(--mut)}
+@media(max-width:560px){
+.acts button{height:44px;width:44px}.mo .btn.ic{min-width:44px;min-height:44px;height:44px}.br input{min-height:44px}.quick button{min-height:44px;padding:0 16px}
+#tabs button{font-size:11.5px;padding:6px 0}
+body.kb #tabs{display:none}.seg button{min-height:46px}
+}
+@supports not (background:color-mix(in srgb,red,blue)){.ch,.cats button[aria-pressed=true]{background:#f1ecff}}
+@media(prefers-reduced-motion:reduce){.empty .e,.cats button[aria-pressed=true] span{animation:none!important}}
 </style>
 </head>
 <body>
@@ -242,6 +272,7 @@ body[data-tab=tx] .sum,body[data-tab=tx] .fun,body[data-tab=bd] .sum,body[data-t
     <h2 id="ft">Add transaction</h2>
     <div class="seg" id="seg"><button type="button" class="ex on" data-t="expense">💸 Expense</button><button type="button" class="in" data-t="income">💰 Income</button></div>
     <form id="f" autocomplete="off" novalidate>
+      <div id="rw" hidden><label>Repeat a recent one</label><div class="rep" id="rep"></div></div>
       <label for="a">Amount</label>
       <div class="amtbox"><span id="sym"></span><input id="a" type="number" min="0.01" step="0.01" placeholder="0.00" inputmode="decimal" aria-describedby="ae"></div>
       <div class="err" id="ae" role="alert" hidden></div>
@@ -252,6 +283,7 @@ body[data-tab=tx] .sum,body[data-tab=tx] .fun,body[data-tab=bd] .sum,body[data-t
         <div><label for="d">Date</label><input id="d" type="date" required></div>
         <div><label for="p">Paid with</label><select id="p"><option value="UPI">📲 UPI</option><option value="Cash">💵 Cash</option><option value="Card">💳 Card</option><option value="Bank">🏦 Bank</option><option value="Wallet">👛 Wallet</option></select></div>
       </div>
+      <div id="pw" hidden><label for="pn">Person</label><input id="pn" maxlength="30" list="pl" placeholder="Who? e.g. Arun" autocapitalize="words"><datalist id="pl"></datalist><div class="sub" id="ph" style="margin-top:6px"></div></div>
       <label for="n" id="nl">Note (optional)</label><input id="n" maxlength="80" placeholder="What was it for?">
       <button class="go" id="sv">Add expense</button>
       <button type="button" class="btn" id="cx" style="width:100%;margin-top:8px" hidden>Cancel editing</button>
@@ -259,9 +291,10 @@ body[data-tab=tx] .sum,body[data-tab=tx] .fun,body[data-tab=bd] .sum,body[data-t
   </aside>
 
   <main>
-    <div class="tabs" role="tablist" id="tabs"><button role="tab" data-p="ov">🏠 Home</button><button role="tab" data-p="add">➕&#10;Add</button><button role="tab" data-p="tx">🧾 History</button><button role="tab" data-p="bd">🎯 Budgets</button></div>
+    <div class="tabs" role="tablist" id="tabs"><button role="tab" data-p="ov">🏠 Home</button><button role="tab" data-p="add">➕&#10;Add</button><button role="tab" data-p="tx">🧾 History</button><button role="tab" data-p="pp">🤝 People</button><button role="tab" data-p="bd">🎯 Budgets</button></div>
 
     <section id="p-ov" class="stack" role="tabpanel">
+      <div class="card" id="ins"><div class="hd"><h2>💡 Insights</h2></div><div id="ib"></div></div>
       <div class="two">
         <div class="card"><div class="hd"><h2>🍩 Where it went</h2></div><div id="dn"></div></div>
         <div class="card"><div class="hd"><h2>📊 Last 6 months</h2></div><div id="tr"></div></div>
@@ -277,6 +310,10 @@ body[data-tab=tx] .sum,body[data-tab=tx] .fun,body[data-tab=bd] .sum,body[data-t
         <select id="fc" aria-label="Filter by category"></select>
       </div>
       <div id="ls"></div>
+    </section>
+
+    <section id="p-pp" class="card" role="tabpanel" hidden>
+      <div class="hd"><h2>🤝 Who owes whom</h2></div><div id="pb"></div>
     </section>
 
     <section id="p-bd" class="card" role="tabpanel" hidden>
@@ -355,11 +392,11 @@ function fillCats(){
   $("#fc").innerHTML='<option value="">All categories</option>'+allC().map(c=>`<option>${esc(c)}</option>`).join("");
   $("#fc").value=allC().includes(cur)?cur:"";hint();
 }
-function hint(){paintCats();const t=$("#c").value===TB;$("#nl").textContent=t?"Person and details":"Note (optional)";$("#n").placeholder=t?(type==="expense"?"e.g. Sent to Arun, lent for rent":"e.g. Received from Arun, borrowed"):"What was it for?"}
+function hint(){paintCats();const t=$("#c").value===TB;$("#pw").hidden=!t;$("#ph").textContent=type==="expense"?"Money you sent or lent out":"Money you received or borrowed";$("#nl").textContent=t?"Details (optional)":"Note (optional)";$("#n").placeholder=t?"e.g. bike repair, fees":"What was it for?"}
 function setType(t){type=t;document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));fillCats();$("#sv").className="go "+(t==="income"?"in":"");$("#sv").textContent=editId?"💾 Save changes":(t==="expense"?"💸 Add expense":"💰 Add income")}
 const phone=matchMedia("(max-width:560px)");
 phone.addEventListener("change",()=>{if(!phone.matches&&tab==="add")setTab("ov")});
-function setTab(t){tab=t;document.body.dataset.tab=t;if(phone.matches){$("#tabs [data-p=ov]").blur();scrollTo({top:0,behavior:"instant"})}document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.p===t));["ov","tx","bd"].forEach(k=>$("#p-"+k).hidden=k!==t);document.querySelectorAll("#tabs button").forEach(b=>{const w=b.textContent.trim().split(/\s+/);b.textContent=w[0]+(phone.matches?"\n":" ")+w[1]})}
+function setTab(t){tab=t;document.body.dataset.tab=t;if(phone.matches){$("#tabs [data-p=ov]").blur();scrollTo({top:0,behavior:"instant"})}document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.p===t));["ov","tx","pp","bd"].forEach(k=>$("#p-"+k).hidden=k!==t);document.querySelectorAll("#tabs button").forEach(b=>{const w=b.textContent.trim().split(/\s+/);b.textContent=w[0]+(phone.matches?"\n":" ")+w[1]})}
 const row=t=>`<div class="tx">${chip(t.cat)}<div class="m"><b>${esc(t.note||t.cat)}</b><span>${dS(t.date)} · ${t.note?esc(t.cat)+" · ":""}${esc(t.pay)}</span></div><div class="amt ${t.type==="expense"?"ex":"in"}">${t.type==="expense"?"−":"+"}${fmt(t.amt)}</div><div class="acts"><button data-e="${t.id}" aria-label="Edit ${esc(t.note||t.cat)}">${ic("edit",18)}</button><button data-x="${t.id}" aria-label="Delete ${esc(t.note||t.cat)}">${ic("trash",18)}</button></div></div>`;
 
 function render(){
@@ -394,10 +431,10 @@ function render(){
   $("#cnt").textContent=`· ${ls.length} in ${mLabel(ym)}`;
   let last="";$("#ls").innerHTML=ls.length?ls.map(t=>{let h="";if(t.date!==last){last=t.date;const ds=ls.filter(x=>x.date===last),out=sum(ds,"expense");
     h=`<div class="day"><span>📅 ${last===today()?"Today":last===ago(1)?"Yesterday":new Date(last+"T00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})}</span><span>${out?"Spent "+fmt(out):""}</span></div>`}return h+row(t)}).join(""):empty("🔍","No transactions match. Clear the filters or try another month.");
-  renderFun();
+  renderFun();renderMore();
 }
 $("#f").onsubmit=e=>{e.preventDefault();
-  const o={type,amt:Math.round(parseFloat($("#a").value)*100)/100,cat:$("#c").value,date:$("#d").value||today(),pay:$("#p").value,note:$("#n").value.trim()};
+  const o={type,amt:Math.round(parseFloat($("#a").value)*100)/100,cat:$("#c").value,date:$("#d").value||today(),pay:$("#p").value,note:$("#n").value.trim(),person:$("#c").value===TB?$("#pn").value.trim():""};
   if(!(o.amt>0)){$("#ae").textContent="Enter an amount greater than 0.";$("#ae").hidden=false;$("#a").focus();return}
   const before=renderFun(),isNew=!editId;
   if(editId)Object.assign(S.tx.find(x=>x.id===editId),o);
@@ -409,7 +446,7 @@ $("#f").onsubmit=e=>{e.preventDefault();
   else{const m=o.type==="income"?["Cha-ching! 🤑","Money in! 🎉"]:["Logged! 👏","Nice tracking! ⭐","Got it! ✅"];toast(m[Math.floor(Math.random()*m.length)]);party(o.type==="income"?["💰","🤑","✨","🎉"]:[emo(o.cat),"✨","🎉"])}
 };
 $("#a").oninput=()=>$("#ae").hidden=true;
-function resetForm(){editId=null;$("#f").reset();$("#d").value=today();$("#cx").hidden=true;$("#ft").textContent="Add transaction";$("#ae").hidden=true;setType(type)}
+function resetForm(){editId=null;$("#f").reset();$("#d").value=today();$("#cx").hidden=true;$("#ft").textContent="Add transaction";$("#ae").hidden=true;setType(type);renderRep()}
 $("#cx").onclick=resetForm;
 $("#seg").onclick=e=>{const b=e.target.closest("button");if(b)setType(b.dataset.t)};
 $("#c").onchange=hint;
@@ -422,7 +459,7 @@ $("#quick").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("#a").
 $("#ns").onclick=()=>{const before=renderFun();(S.nospend=S.nospend||[]).push(today());save();render();const f=renderFun().filter(b=>!before.includes(b));toast(f.length?"🏅 Badge unlocked: "+f.join(", "):"🌿 No-spend day! Proud of you");party(["🌿","💚","✨"])};
 document.addEventListener("click",e=>{
   const ed=e.target.closest("[data-e]"),dl=e.target.closest("[data-x]");
-  if(ed){const t=S.tx.find(x=>x.id==ed.dataset.e);editId=t.id;setType(t.type);$("#a").value=t.amt;$("#c").value=t.cat;$("#d").value=t.date;$("#p").value=t.pay;$("#n").value=t.note;hint();$("#cx").hidden=false;$("#ft").textContent="Edit transaction";$("#sv").textContent="💾 Save changes";if(phone.matches)setTab("add");else{$("#a").focus();scrollTo({top:0})}}
+  if(ed){const t=S.tx.find(x=>x.id==ed.dataset.e);editId=t.id;setType(t.type);$("#a").value=t.amt;$("#c").value=t.cat;$("#d").value=t.date;$("#p").value=t.pay;$("#n").value=t.note;$("#pn").value=t.person||"";$("#rw").hidden=true;hint();$("#cx").hidden=false;$("#ft").textContent="Edit transaction";$("#sv").textContent="💾 Save changes";if(phone.matches)setTab("add");else{$("#a").focus();scrollTo({top:0})}}
   if(dl){const i=S.tx.findIndex(x=>x.id==dl.dataset.x),[x]=S.tx.splice(i,1);save();render();toast("Transaction deleted",()=>{S.tx.push(x);save();render()})}
   if(!e.target.closest("#dd"))$("#dd").open=false;
 });
@@ -453,6 +490,47 @@ $("#pet").onclick=()=>showPets($("#pets").hidden);
 $("#pets").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.pet=b.textContent;save();paintPet();showPets(false);render();toast(S.pet+" is your new buddy!")};
 paintPet();
 $("#d").value=today();fillCats();setType("expense");setTab("ov");render();
+
+function renderMore(){renderIns();renderPeople();renderRep()}
+function peopleBal(){const m={};S.tx.filter(t=>t.cat===TB).forEach(t=>{const n=(t.person||"").trim()||"No name",k=n.toLowerCase(),o=m[k]||(m[k]={k,name:n,bal:0,tx:[]});o.bal+=t.type==="expense"?t.amt:-t.amt;o.tx.push(t)});
+  return Object.values(m).map(o=>({...o,bal:Math.round(o.bal*100)/100,tx:o.tx.sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id)})).sort((a,b)=>Math.abs(b.bal)-Math.abs(a.bal)||a.name.localeCompare(b.name))}
+function renderPeople(){
+  const ps=peopleBal();$("#pl").innerHTML=ps.filter(p=>p.name!=="No name").map(p=>`<option value="${esc(p.name)}">`).join("");
+  const get=ps.filter(p=>p.bal>0).reduce((s,p)=>s+p.bal,0),owe=ps.filter(p=>p.bal<0).reduce((s,p)=>s-p.bal,0);
+  $("#pb").innerHTML=ps.length?`<div class="pt"><div><span>You’ll get</span><b style="color:var(--in)">${fmt(get)}</b></div><div><span>You owe</span><b style="color:var(--ex)">${fmt(owe)}</b></div></div>`+ps.map(p=>`<div class="pp"><span class="av" aria-hidden="true">${esc([...p.name][0].toUpperCase())}</span><div><b>${esc(p.name)}</b></div><button class="st" data-s="${esc(p.k)}" ${p.bal?"":"hidden"}>Settle</button><div class="s ${p.bal>0?"g":p.bal<0?"r":"z"}">${p.bal>0?"owes you "+fmt(p.bal):p.bal<0?"you owe "+fmt(-p.bal):"All settled ✅"}</div><details><summary>History (${p.tx.length})</summary>${p.tx.map(row).join("")}</details></div>`).join(""):empty("🤝","Nobody yet. Log a Transfer / Borrow with a person’s name and the balance shows up here.")}
+function settle(k){const p=peopleBal().find(x=>x.k===k);if(!p||!p.bal)return;const t={id:Date.now(),type:p.bal>0?"income":"expense",amt:Math.abs(p.bal),cat:TB,date:today(),pay:"Cash",note:"Settled",person:p.name==="No name"?"":p.name};S.tx.push(t);save();render();toast("🤝 Settled with "+p.name,()=>{S.tx=S.tx.filter(x=>x.id!==t.id);save();render()})}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)settle(b.dataset.s)});
+function renderRep(){
+  const w=$("#rw");if(!w)return;const m={};
+  S.tx.forEach(t=>{if(!t.note||t.note==="Settled")return;const k=t.type+"|"+t.cat+"|"+t.note.toLowerCase()+"|"+(t.person||""),o=m[k]||(m[k]={t,n:0,last:""});o.n++;if(t.date>=o.last){o.last=t.date;o.t=t}});
+  const l=Object.values(m).sort((a,b)=>b.n-a.n||b.last.localeCompare(a.last)).slice(0,8);renderRep.l=l.map(x=>x.t);
+  w.hidden=!l.length||!!editId;$("#rep").innerHTML=l.map((x,i)=>`<button type="button" data-r="${i}">${emo(x.t.cat)} ${esc(x.t.note)} · ${fmt(x.t.amt)}</button>`).join("")}
+$("#rep").onclick=e=>{const b=e.target.closest("[data-r]");if(!b)return;const t=renderRep.l[b.dataset.r];setType(t.type);$("#a").value=t.amt;$("#c").value=t.cat;$("#n").value=t.note;$("#pn").value=t.person||"";$("#ae").hidden=true;hint()};
+function renderIns(){
+  const el=$("#ib");if(!el)return;
+  const cur=ym===today().slice(0,7),dim=new Date(+ym.slice(0,4),+ym.slice(5),0).getDate(),dn=cur?new Date().getDate():dim;
+  const by=(k,mx)=>{const o={};S.tx.filter(t=>t.type==="expense"&&t.date.startsWith(k)&&+t.date.slice(8)<=mx).forEach(t=>o[t.cat]=(o[t.cat]||0)+t.amt);return o};
+  const a=by(ym,31),exp=Object.values(a).reduce((x,y)=>x+y,0),cap=S.budgets._all||0,rem=dim-dn;
+  let f;
+  if(!exp)f="Add a few expenses and your month-end forecast shows up here.";
+  else if(!cur)f=`You spent ${fmt(exp)} this month, about ${fmt(exp/dim)} a day.`;
+  else if(dn<3)f="Log a few more days and I’ll predict your month-end spending.";
+  else{const pr=exp/dn*dim;
+    f=!cap?`At this pace you’ll spend about ${fmt(pr)} by the end of the month.`
+     :pr<=cap?`At this pace you’ll spend about ${fmt(pr)}, which is ${fmt(cap-pr)} under your budget.`
+     :cap<=exp?`You’ve already used your whole ${fmt(cap)} budget this month.`
+     :`At this pace you’ll spend about ${fmt(pr)}, ${fmt(pr-cap)} over budget. Keep it under ${fmt((cap-exp)/Math.max(rem,1))} a day to stay on track.`}
+  const pm=shift(ym,-1),b=by(pm,Math.min(dn,new Date(+pm.slice(0,4),+pm.slice(5),0).getDate()));
+  const ch=[...new Set([...Object.keys(a),...Object.keys(b)])].map(c=>({c,d:(a[c]||0)-(b[c]||0),p:b[c]||0})).filter(x=>Math.abs(x.d)>=1).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d)).slice(0,2);
+  const cmp=!Object.keys(b).length?"No spending last month yet, so there’s nothing to compare.":ch.length?ch.map(x=>`<span class="t">${emo(x.c)} ${esc(x.c)} <b class="${x.d>0?"up":"dn"}" style="display:inline">${x.d>0?"▲":"▼"} ${fmt(Math.abs(x.d))}${x.p?" ("+Math.round(Math.abs(x.d)/x.p*100)+"%)":""}</b> ${x.d>0?"more":"less"} than last month</span>`).join(""):"Spending is about the same as last month.";
+  const lo=ago(83),days=[0,0,0,0,0,0,0];let any=0;
+  S.tx.forEach(t=>{if(t.type==="expense"&&t.date>=lo&&t.date<=today()){days[new Date(t.date+"T00:00").getDay()]+=t.amt;any++}});
+  const avg=days.map(x=>x/12),mx=Math.max(...avg),top=avg.indexOf(mx),N=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const wk=any<5?"Log a few weeks of spending to see which day costs you most.":`You spend most on ${N[top]}s, about ${fmt(mx)} on a typical one.`;
+  el.innerHTML=`<div class="ins"><div class="ir"><span class="e">🔮</span><div><b>Month-end forecast</b><span class="t">${f}</span></div></div><div class="ir"><span class="e">📈</span><div><b>Compared with last month</b>${cmp.startsWith("<")?cmp:`<span class="t">${cmp}</span>`}</div></div><div class="ir"><span class="e">📅</span><div style="flex:1;min-width:0"><b>Your priciest day</b><span class="t">${wk}</span>${any<5?"":`<div class="wk" role="img" aria-label="Average spending by weekday">${avg.map((v,i)=>`<div class="${i===top?"top":""}"><i style="height:${Math.max(4,v/mx*52)}px"></i>${"SMTWTFS"[i]}</div>`).join("")}</div>`}</div></div></div>`}
+(function(){const p=party;party=function(a){if(!matchMedia("(prefers-reduced-motion:reduce)").matches)p(a)}})();
+if(window.visualViewport)visualViewport.addEventListener("resize",()=>document.body.classList.toggle("kb",visualViewport.height<innerHeight*.75));
+renderMore();
 </script>
 </body>
 </html>
